@@ -81,12 +81,17 @@ h1 {
   flex: 1;
 }
 
+.edit-button,
 .delete-button {
   border: 1px solid #ddd;
   border-radius: 6px;
   background: #fff;
   padding: 4px 10px;
   cursor: pointer;
+}
+
+.edit-button:hover {
+  background: #f4f6f8;
 }
 
 .delete-button:hover {
