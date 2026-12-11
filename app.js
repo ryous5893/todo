@@ -40,6 +40,18 @@ function render() {
     span.className = 'task-text';
     span.textContent = task.title;
 
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'edit-button';
+    editButton.textContent = '編集';
+    editButton.addEventListener('click', () => {
+      const title = window.prompt('タスクを編集', task.title)?.trim();
+      if (!title) return;
+
+      task.title = title;
+      render();
+    });
+
     const deleteButton = document.createElement('button');
     deleteButton.className = 'delete-button';
     deleteButton.textContent = '削除';
@@ -48,7 +60,7 @@ function render() {
       render();
     });
 
-    li.append(checkbox, span, deleteButton);
+    li.append(checkbox, span, editButton, deleteButton);
     list.appendChild(li);
   });
 
