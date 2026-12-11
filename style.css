@@ -31,12 +31,22 @@ h1 {
   gap: 8px;
 }
 
-.add-form input {
-  flex: 1;
+.add-form input,
+.search-input {
   padding: 10px 12px;
   font-size: 16px;
   border: 1px solid #ccc;
   border-radius: 8px;
+}
+
+.add-form input {
+  flex: 1;
+}
+
+.search-input {
+  display: block;
+  width: 100%;
+  margin: 4px 0 8px;
 }
 
 .add-form button {
@@ -56,6 +66,29 @@ h1 {
 .count {
   margin: 16px 0 8px;
   color: #555;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.filters button {
+  padding: 6px 12px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+}
+
+.filters button.is-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  font-weight: 700;
 }
 
 .task-list {

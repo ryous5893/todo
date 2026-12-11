@@ -2,14 +2,41 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-let tasks = [];
-let nextId = 1;
+const STORAGE_KEY = 'tasks';
+
+let tasks = loadTasks();
+// 読み込んだタスクの最大ID + 1 から振る（IDが重ならないように）
+let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
 let currentFilter = 'all';
+
+// localStorage からタスクを読み込む。初回（null）や壊れたデータのときは空の配列を返す
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(
+      (t) => t && Number.isInteger(t.id) && typeof t.title === 'string'
+    ).map((t) => ({ id: t.id, title: t.title, done: Boolean(t.done) }));
+  } catch (error) {
+    return [];
+  }
+}
+
+// タスクを localStorage に保存する
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    console.warn('タスクを保存できませんでした', error);
+  }
+}
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
+const searchInput = document.getElementById('task-search');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('[data-filter]');
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -22,16 +49,28 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
+searchInput.addEventListener('input', render);
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+    render();
+  });
+});
+
 function render() {
+  // 追加・チェック・削除のすべてで render() が呼ばれるので、ここで保存する
+  saveTasks();
   list.innerHTML = '';
 
-  const filteredTasks = tasks.filter((task) => {
-    if (currentFilter === 'active') return !task.done;
-    if (currentFilter === 'completed') return task.done;
-    return true;
+  const keyword = searchInput.value;
+  const visibleTasks = tasks.filter((task) => {
+    if (currentFilter === 'active' && task.done) return false;
+    if (currentFilter === 'completed' && !task.done) return false;
+    return task.title.includes(keyword);
   });
 
-  filteredTasks.forEach((task) => {
+  visibleTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
@@ -59,17 +98,12 @@ function render() {
     list.appendChild(li);
   });
 
+  filterButtons.forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.filter === currentFilter);
+  });
+
   const doneCount = tasks.filter((t) => t.done).length;
   count.textContent = `タスク：${tasks.length}件 ／ 完了：${doneCount}件`;
 }
-
-const filterButtons = document.querySelectorAll('[data-filter]');
-
-filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-        currentFilter = button.dataset.filter;
-        render();
-    });
-});
 
 render();
