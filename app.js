@@ -7,6 +7,7 @@ let nextId = 1;
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
+const searchInput = document.getElementById('task-search');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
 
@@ -21,10 +22,14 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
+searchInput.addEventListener('input', render);
+
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  const keyword = searchInput.value;
+  const visibleTasks = tasks.filter((task) => task.title.includes(keyword));
+  visibleTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
