@@ -4,6 +4,7 @@
 
 let tasks = [];
 let nextId = 1;
+let currentFilter = 'all';
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
@@ -24,7 +25,13 @@ form.addEventListener('submit', (event) => {
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  const filteredTasks = tasks.filter((task) => {
+    if (currentFilter === 'active') return !task.done;
+    if (currentFilter === 'completed') return task.done;
+    return true;
+  });
+
+  filteredTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
@@ -55,5 +62,14 @@ function render() {
   const doneCount = tasks.filter((t) => t.done).length;
   count.textContent = `タスク：${tasks.length}件 ／ 完了：${doneCount}件`;
 }
+
+const filterButtons = document.querySelectorAll('[data-filter]');
+
+filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        render();
+    });
+});
 
 render();
