@@ -2,8 +2,33 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-let tasks = [];
-let nextId = 1;
+const STORAGE_KEY = 'tasks';
+
+let tasks = loadTasks();
+// 読み込んだタスクの最大ID + 1 から振る（IDが重ならないように）
+let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+
+// localStorage からタスクを読み込む。初回（null）や壊れたデータのときは空の配列を返す
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(
+      (t) => t && Number.isInteger(t.id) && typeof t.title === 'string'
+    ).map((t) => ({ id: t.id, title: t.title, done: Boolean(t.done) }));
+  } catch (error) {
+    return [];
+  }
+}
+
+// タスクを localStorage に保存する
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    console.warn('タスクを保存できませんでした', error);
+  }
+}
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
@@ -22,6 +47,8 @@ form.addEventListener('submit', (event) => {
 });
 
 function render() {
+  // 追加・チェック・削除のすべてで render() が呼ばれるので、ここで保存する
+  saveTasks();
   list.innerHTML = '';
 
   tasks.forEach((task) => {
