@@ -7,6 +7,7 @@ const STORAGE_KEY = 'tasks';
 let tasks = loadTasks();
 // 読み込んだタスクの最大ID + 1 から振る（IDが重ならないように）
 let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+let currentFilter = 'all';
 
 // localStorage からタスクを読み込む。初回（null）や壊れたデータのときは空の配列を返す
 function loadTasks() {
@@ -35,6 +36,7 @@ const input = document.getElementById('task-input');
 const searchInput = document.getElementById('task-search');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('[data-filter]');
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -49,13 +51,25 @@ form.addEventListener('submit', (event) => {
 
 searchInput.addEventListener('input', render);
 
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+    render();
+  });
+});
+
 function render() {
   // 追加・チェック・削除のすべてで render() が呼ばれるので、ここで保存する
   saveTasks();
   list.innerHTML = '';
 
   const keyword = searchInput.value;
-  const visibleTasks = tasks.filter((task) => task.title.includes(keyword));
+  const visibleTasks = tasks.filter((task) => {
+    if (currentFilter === 'active' && task.done) return false;
+    if (currentFilter === 'completed' && !task.done) return false;
+    return task.title.includes(keyword);
+  });
+
   visibleTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
@@ -82,6 +96,10 @@ function render() {
 
     li.append(checkbox, span, deleteButton);
     list.appendChild(li);
+  });
+
+  filterButtons.forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.filter === currentFilter);
   });
 
   const doneCount = tasks.filter((t) => t.done).length;

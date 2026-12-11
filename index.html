@@ -21,6 +21,12 @@
     <label for="task-search">タスクを検索</label>
     <input id="task-search" class="search-input" type="search">
 
+    <div class="filters">
+      <button type="button" data-filter="all" class="is-active">すべて</button>
+      <button type="button" data-filter="active">未完了</button>
+      <button type="button" data-filter="completed">完了済み</button>
+    </div>
+
     <ul id="task-list" class="task-list"></ul>
 
     <p class="note">※ このアプリは授業用の出発点です。改善案は GitHub の Issue を見てください。</p>
